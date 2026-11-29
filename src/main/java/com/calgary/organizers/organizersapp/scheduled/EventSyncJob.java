@@ -4,15 +4,18 @@ import com.calgary.organizers.organizersapp.domain.Group;
 import com.calgary.organizers.organizersapp.service.GroupService;
 import com.calgary.organizers.organizersapp.service.eventsource.EventSourceServiceFactory;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class EventSyncJob {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EventSyncJob.class);
 
     private final EventSourceServiceFactory eventSourceServiceFactory;
     private final GroupService groupService;
@@ -23,7 +26,6 @@ public class EventSyncJob {
     }
 
     @Scheduled(fixedRate = 60000)
-    @Transactional
     public void syncEvents() {
         int page = 0;
         int size = 100;
@@ -33,7 +35,11 @@ public class EventSyncJob {
             groupPage = groupService.findAll(pageable);
             List<Group> groupNames = groupPage.getContent();
             for (Group group : groupNames) {
-                eventSourceServiceFactory.syncEventsForGroup(group);
+                try {
+                    eventSourceServiceFactory.syncEventsForGroup(group);
+                } catch (RuntimeException e) {
+                    LOG.warn("Unable to sync group {} ({}); continuing with other groups", group.getId(), group.getOrganizerId(), e);
+                }
             }
             page++;
         } while (groupPage.hasNext());

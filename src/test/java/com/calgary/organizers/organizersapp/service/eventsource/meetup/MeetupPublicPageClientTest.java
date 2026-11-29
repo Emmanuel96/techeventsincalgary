@@ -27,6 +27,7 @@ class MeetupPublicPageClientTest {
         assertThat(snapshot.events()).isNotEmpty();
         if (Boolean.getBoolean("meetup.liveSmokeTest")) {
             assertThat(client.fetch("software-developers-collective").events()).isNotEmpty();
+            assertThat(client.fetch("software-developers-of-calgary").events()).isNotEmpty();
         }
         assertThat(snapshot.validationData().at("/data/groupByUrlname/city").asText()).isEqualTo("Calgary");
         assertThat(snapshot.validationData().at("/data/groupByUrlname/topicCategory/name").asText()).isEqualTo("Technology");
@@ -61,6 +62,18 @@ class MeetupPublicPageClientTest {
         assertThat(event.getEvent_url()).isEqualTo("https://www.meetup.com/calgary-coders/events/abc123/");
         assertThat(snapshot.validationData().at("/data/groupByUrlname/topicCategory/name").asText()).isEqualTo("Technology");
         assertThat(snapshot.validationData().at("/data/groupByUrlname/topics/0/name").asText()).isEqualTo("Programming");
+    }
+
+    @Test
+    void resolvesRenamedGroupThroughRequestedUrlWithoutChangingOrganizerIdentity() throws Exception {
+        String html = page("ACTIVE", false);
+        var data = new ObjectMapper().readTree(html.substring(html.indexOf('{'), html.lastIndexOf('}') + 1));
+        var cache = (com.fasterxml.jackson.databind.node.ObjectNode) data.at("/props/pageProps/__APOLLO_STATE__");
+        cache.putObject("ROOT_QUERY").putObject("groupByUrlname:{\"urlname\":\"old-calgary-coders\"}").put("__ref", "Group:1");
+        var snapshot = client.parse("<script id=\"__NEXT_DATA__\">" + data + "</script>", "old-calgary-coders");
+        assertThat(snapshot.events()).hasSize(1);
+        assertThat(snapshot.events().get(0).getOrganizerId()).isEqualTo("old-calgary-coders");
+        assertThat(snapshot.events().get(0).getEvent_url()).contains("/calgary-coders/events/");
     }
 
     @Test

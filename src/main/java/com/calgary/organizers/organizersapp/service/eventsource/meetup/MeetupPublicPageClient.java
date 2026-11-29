@@ -77,6 +77,13 @@ public class MeetupPublicPageClient {
                 break;
             }
         }
+        // Meetup keeps old URLs working after a rename. Resolve the requested URL's
+        // primary group rather than accepting unrelated groups in the page cache.
+        if (group == null) {
+            String queryKey = "groupByUrlname:{\"urlname\":\"" + slug + "\"}";
+            JsonNode primary = resolve(cache, cache.path("ROOT_QUERY").path(queryKey));
+            if ("Group".equals(primary.path("__typename").asText())) group = primary;
+        }
         if (group == null || !group.has("isPrivate") || group.path("isPrivate").asBoolean(true)) {
             throw invalidPage("A public Meetup group is required");
         }
@@ -112,7 +119,7 @@ public class MeetupPublicPageClient {
                 event.setEventTitle(required(node, "title"));
                 event.setEvent_description(StringUtils.left(node.path("description").asText(""), 255));
                 event.setEvent_date(date);
-                event.setEvent_url("https://www.meetup.com/" + slug + "/events/" + id + "/");
+                event.setEvent_url("https://www.meetup.com/" + validateSlug(required(group, "urlname")) + "/events/" + id + "/");
                 event.setEvent_location(resolve(cache, node.path("venue")).path("address").asText(""));
                 event.setEventSource(EventSource.MEET_UP);
                 event.setDynamic(true);
