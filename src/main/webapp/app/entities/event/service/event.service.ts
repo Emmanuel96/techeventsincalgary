@@ -63,18 +63,10 @@ export class EventService {
       .pipe(map(res => this.convertResponseArrayFromServer(res)));
   }
 
-  getEventByGroupName(code?: any, groupUrlName?: any): Observable<EntityArrayResponseType> {
-    // const copy = this.convertDateFromClient(code);
-    // groupUrlName = 'software-developers-of-calgary';
-
-    // eslint-disable-next-line no-console
-    console.log('groupUrlName: ', groupUrlName);
-
-    const params = { code, groupUrlName };
-
+  getEventByGroupName(groupUrlName: string): Observable<EntityArrayResponseType> {
     return this.http
-      .post<RestEvent[]>(`${this.resourceUrl}/oauth/meetup`, null, {
-        params,
+      .post<RestEvent[]>(`${this.resourceUrl}/meetup`, null, {
+        params: { groupUrlName },
         observe: 'response',
       })
       .pipe(map(res => this.convertResponseArrayFromServer(res)));

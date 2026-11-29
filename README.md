@@ -274,3 +274,20 @@ To configure CI for your project, run the ci-cd sub-generator (`jhipster ci-cd`)
 [Angular CLI]: https://cli.angular.io/
 
 # organizers-app
+
+## Meetup event imports
+
+Meetup imports read the structured event data embedded in public group event pages.
+No Meetup Pro subscription, OAuth client, access token, or private key is required.
+Add a public Meetup group using its URL as before; the existing scheduled sync and
+Calgary/topic validation use the public data. Application login is still required
+for authenticated management actions. The manual import endpoint is
+`POST /api/events/meetup?groupUrlName=<group-slug>`.
+
+Only events exposed on the public page are imported (currently up to 30 upcoming
+and 10 past entries on the group events page). This is not a complete calendar
+export or a supported Meetup developer API. Private groups are unsupported.
+Changes to Meetup's page format or blocked requests fail the import without
+removing saved events. Sync updates matching event IDs and removes explicitly
+cancelled events; events absent from a partial page are retained. Consequently,
+deletions or cancellations outside the visible page require manual cleanup.

@@ -14,17 +14,6 @@ import { AccountService } from 'app/core/auth/account.service';
 })
 export default class LoginComponent implements OnInit, AfterViewInit {
   username = viewChild.required<ElementRef>('username');
-  clientId: any = '2qff8uujb6qsbo2rnarmh5p2du';
-  clientSecret = 'krbnaft7ri8vaqbtpteo4s9ne0';
-  //
-
-  Uri = 'https://b10315c1b7cd.ngrok.app/';
-  redirectUri = 'https://organizer-app-140b2a7a7c09.herokuapp.com/';
-
-  // code = '3ae658e5a776fcf2f2db975e2dbb72e1';
-
-  tokenUrl = 'https://secure.meetup.com/oauth2/access';
-
   authenticationError = signal(false);
 
   loginForm = new FormGroup({

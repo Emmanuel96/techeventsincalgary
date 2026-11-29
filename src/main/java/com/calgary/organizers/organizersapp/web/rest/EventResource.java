@@ -7,7 +7,6 @@ import com.calgary.organizers.organizersapp.repository.EventRepository;
 import com.calgary.organizers.organizersapp.repository.UserRepository;
 import com.calgary.organizers.organizersapp.service.EventService;
 import com.calgary.organizers.organizersapp.service.eventsource.meetup.MeetupService;
-import com.calgary.organizers.organizersapp.service.oauth.ServerFlowProvider;
 import com.calgary.organizers.organizersapp.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.constraints.NotBlank;
 import java.net.URI;
@@ -51,20 +50,17 @@ public class EventResource {
     private String applicationName;
 
     private final EventRepository eventRepository;
-    private final ServerFlowProvider serverFlowProvider;
     private final MeetupService meetupService;
     private final EventService eventService;
     private final UserRepository userRepository;
 
     public EventResource(
         EventRepository eventRepository,
-        ServerFlowProvider serverFlowProvider,
         MeetupService meetupService,
         EventService eventService,
         UserRepository userRepository
     ) {
         this.eventRepository = eventRepository;
-        this.serverFlowProvider = serverFlowProvider;
         this.meetupService = meetupService;
         this.eventService = eventService;
         this.userRepository = userRepository;
@@ -89,18 +85,11 @@ public class EventResource {
             .body(event);
     }
 
-    @PostMapping("/oauth/meetup")
-    public ResponseEntity<?> exchangeCodeForTokenAndFetchEvents(
-        @RequestParam @NotBlank(message = "Authorization code is missing") String code,
-        @RequestParam @NotBlank String groupUrlName
-    ) {
-        // Step 1: Exchange code for access token
-        String accessToken = serverFlowProvider.getAccessToken(code);
-        // Step 2: Fetch events using the GraphQL API with the access token
-        List<Event> meetupEvents = meetupService.fetchEvents(groupUrlName);
-        // Save all events to the database
-        eventService.saveEvents(meetupEvents);
-        return ResponseEntity.ok("Events fetched and saved successfully.");
+    @PostMapping("/meetup")
+    public ResponseEntity<List<Event>> fetchMeetupEvents(@RequestParam @NotBlank String groupUrlName) {
+        meetupService.verifyOrganizerParameters(groupUrlName);
+        meetupService.syncEventsForGroup(groupUrlName);
+        return ResponseEntity.ok(eventService.getEventsForOrganizerId(groupUrlName));
     }
 
     /**
