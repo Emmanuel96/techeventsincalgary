@@ -108,7 +108,7 @@ public class GroupService {
             .findFirst();
         if (duplicate.isPresent()) throw new org.springframework.web.server.ResponseStatusException(
             org.springframework.http.HttpStatus.CONFLICT,
-            "This source already belongs to " + duplicate.get().getName() + " (community " + duplicate.get().getId() + ")"
+            "This source already belongs to " + duplicate.orElseThrow().getName() + " (community " + duplicate.orElseThrow().getId() + ")"
         );
     }
 
