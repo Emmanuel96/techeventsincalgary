@@ -22,10 +22,7 @@ export class GroupUpdateComponent implements OnInit, OnDestroy {
   duplicateGroup: IGroup | null = null;
   possibleMatches: IGroup[] = [];
   migrationConfirmed = false;
-  private matchSubscription?: Subscription;
   urlMessage = '';
-  private urlSubscription?: Subscription;
-  private checkSubscription?: Subscription;
   isSaving = false;
   group: IGroup | null = null;
   checkingUrl = false;
@@ -37,6 +34,10 @@ export class GroupUpdateComponent implements OnInit, OnDestroy {
 
   // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: GroupFormGroup = this.groupFormService.createGroupFormGroup();
+
+  private matchSubscription?: Subscription;
+  private urlSubscription?: Subscription;
+  private checkSubscription?: Subscription;
 
   ngOnInit(): void {
     this.urlSubscription = this.editForm.controls.eventSourceUrl.valueChanges.subscribe(() => {
@@ -113,7 +114,7 @@ export class GroupUpdateComponent implements OnInit, OnDestroy {
             this.urlMessage = 'This calendar already belongs to an existing community. Open it instead of adding a duplicate.';
             return;
           }
-          this.editForm.patchValue({ ...group, id, name: this.group?.name || group.name, eventSourceUrl: url }, { emitEvent: false });
+          this.editForm.patchValue({ ...group, id, name: this.group?.name ?? group.name, eventSourceUrl: url }, { emitEvent: false });
           if (!this.group && group.name) {
             this.matchSubscription = this.groupService.query({ search: group.name, size: 5, sort: ['name,asc'] }).subscribe({
               next: response => {
@@ -133,13 +134,6 @@ export class GroupUpdateComponent implements OnInit, OnDestroy {
             'We couldn’t verify that link. Use a public Meetup group, Eventbrite organizer, or Luma calendar page and try again.';
         },
       });
-  }
-
-  private communityUrl(group: IGroup): string {
-    if (group.eventSourceUrl) return group.eventSourceUrl;
-    if (group.eventSource === 'LUMA') return `https://luma.com/${group.organizerId?.replace(/^luma:/, '')}`;
-    if (group.eventSource === 'EVENTBRITE') return `https://www.eventbrite.com/o/${group.organizerId}`;
-    return `https://www.meetup.com/${group.organizerId}/`;
   }
 
   protected subscribeToSaveResponse(result: Observable<HttpResponse<IGroup>>): void {
@@ -166,5 +160,11 @@ export class GroupUpdateComponent implements OnInit, OnDestroy {
   protected updateForm(group: IGroup): void {
     this.group = group;
     this.groupFormService.resetForm(this.editForm, group);
+  }
+  private communityUrl(group: IGroup): string {
+    if (group.eventSourceUrl) return group.eventSourceUrl;
+    if (group.eventSource === 'LUMA') return `https://luma.com/${group.organizerId?.replace(/^luma:/, '')}`;
+    if (group.eventSource === 'EVENTBRITE') return `https://www.eventbrite.com/o/${group.organizerId}`;
+    return `https://www.meetup.com/${group.organizerId}/`;
   }
 }

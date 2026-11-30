@@ -1,7 +1,7 @@
-jest.mock('preact/compat', () => jest.requireActual(`${process.cwd()}/node_modules/preact/compat/dist/compat.js`));
-jest.mock('preact/hooks', () => jest.requireActual(`${process.cwd()}/node_modules/preact/hooks/dist/hooks.js`));
+jest.mock('preact/compat', () => jest.requireActual<Record<string, unknown>>(`${process.cwd()}/node_modules/preact/compat/dist/compat.js`));
+jest.mock('preact/hooks', () => jest.requireActual<Record<string, unknown>>(`${process.cwd()}/node_modules/preact/hooks/dist/hooks.js`));
 // FullCalendar uses Preact; load its CommonJS build in Jest.
-jest.mock('preact', () => jest.requireActual(`${process.cwd()}/node_modules/preact/dist/preact.js`));
+jest.mock('preact', () => jest.requireActual<Record<string, unknown>>(`${process.cwd()}/node_modules/preact/dist/preact.js`));
 
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';

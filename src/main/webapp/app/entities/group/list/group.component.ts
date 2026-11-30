@@ -36,7 +36,6 @@ import { GroupDeleteDialogComponent } from '../delete/group-delete-dialog.compon
 export class GroupComponent implements OnInit, OnDestroy {
   search = '';
   loadError = false;
-  private loadSubscription?: Subscription;
   subscription: Subscription | null = null;
   groups?: IGroup[];
   isLoading = false;
@@ -53,6 +52,8 @@ export class GroupComponent implements OnInit, OnDestroy {
   protected sortService = inject(SortService);
   protected modalService = inject(NgbModal);
   protected ngZone = inject(NgZone);
+
+  private loadSubscription?: Subscription;
 
   trackId = (item: IGroup): number => this.groupService.getGroupIdentifier(item);
 
