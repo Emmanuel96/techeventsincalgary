@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="20261130000100" author="codex">
+    <addColumn tableName="jhi_group"><column name="event_source_url" type="varchar(512)"/></addColumn>
+    <addColumn tableName="event">
+      <column name="community_id" type="bigint"/>
+      <column name="superseded" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+    </addColumn>
+    <createTable tableName="community_source_key">
+      <column name="source_key" type="varchar(512)"><constraints primaryKey="true" nullable="false"/></column>
+      <column name="group_id" type="bigint"><constraints nullable="false" foreignKeyName="fk_source_key_group" references="jhi_group(id)"/></column>
+    </createTable>
+    <!-- Keep existing records and followers intact, even if legacy duplicate groups exist. -->
+    <sql>INSERT INTO community_source_key(source_key, group_id)
+      SELECT event_source || ':url:' || lower(organizer_id), min(id) FROM jhi_group
+      WHERE event_source IS NOT NULL AND organizer_id IS NOT NULL
+      GROUP BY event_source, lower(organizer_id)</sql>
+    <sql>UPDATE event SET community_id = (SELECT min(g.id) FROM jhi_group g WHERE g.organizer_id = event.organizer_id AND g.event_source = event.event_source)
+      WHERE community_id IS NULL</sql>
+    <createIndex tableName="event" indexName="idx_event_community"><column name="community_id"/></createIndex>
+  </changeSet>
+</databaseChangeLog>

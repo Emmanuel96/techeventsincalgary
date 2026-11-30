@@ -101,7 +101,7 @@
               <span class="list-event-content"
                 ><span class="list-meta"
                   >{{ dateLabel(event, { weekday: 'long' }) }} · {{ eventTime(event) }}
-                  <span class="format-badge">{{ isOnline(event) ? 'Online' : 'In person' }}</span></span
+                  <span class="format-badge">{{ eventFormatLabel(event) }}</span></span
                 ><strong>{{ event.eventTitle }}</strong
                 ><span class="list-host">{{ groupName(event) }}</span></span
               ><span class="event-arrow" aria-hidden="true">↗</span>
@@ -171,7 +171,7 @@
 <dialog #eventDialog class="event-dialog" aria-labelledby="event-detail-title" (click)="onDialogClick($event)">
   @if (selectedEvent; as event) {
     <button type="button" class="dialog-close" aria-label="Close event details" (click)="closeEvent()">×</button>
-    <p class="eyebrow">{{ isOnline(event) ? 'ONLINE EVENT' : 'IN PERSON' }}</p>
+    <p class="eyebrow">{{ eventFormatLabel(event) | uppercase }}</p>
     <h2 id="event-detail-title">{{ event.eventTitle }}</h2>
     <p class="dialog-host">Hosted by {{ groupName(event) }}</p>
     <div class="detail-facts">

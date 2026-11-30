@@ -99,6 +99,7 @@ public class GroupResource {
      * or with status {@code 500 (Internal Server Error)} if the group couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<Group> updateGroup(@PathVariable(value = "id", required = false) final Long id, @RequestBody Group group)
         throws URISyntaxException {
@@ -131,6 +132,7 @@ public class GroupResource {
      * or with status {@code 500 (Internal Server Error)} if the group couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @org.springframework.security.access.prepost.PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<Group> partialUpdateGroup(@PathVariable(value = "id", required = false) final Long id, @RequestBody Group group)
         throws URISyntaxException {
@@ -163,10 +165,11 @@ public class GroupResource {
     @GetMapping("")
     public ResponseEntity<List<Group>> getAllGroups(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
+        @org.springframework.web.bind.annotation.RequestParam(required = false) String search,
         @AuthenticationPrincipal Jwt jwt
     ) {
         LOG.debug("REST request to get a page of Groups");
-        Page<Group> page = groupService.findAll(pageable);
+        Page<Group> page = groupService.search(search, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

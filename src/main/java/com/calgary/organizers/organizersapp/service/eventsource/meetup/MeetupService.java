@@ -72,6 +72,13 @@ public class MeetupService implements EventSourceService {
     }
 
     @Override
+    public String canonicalIdentity(String organizerId) {
+        String id = pageClient.fetch(organizerId).validationData().at("/data/groupByUrlname/id").asText();
+        if (id.isBlank()) throw new IllegalArgumentException("Meetup group identity is unavailable");
+        return id;
+    }
+
+    @Override
     public Group getOrganizerByOrganizerId(String organizerId) {
         var snapshot = pageClient.fetch(organizerId);
         Group group = new Group();

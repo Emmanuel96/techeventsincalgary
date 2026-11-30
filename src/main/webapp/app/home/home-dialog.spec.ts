@@ -41,4 +41,26 @@ describe('Event dialog clicks', () => {
     dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(close).toHaveBeenCalledTimes(1);
   });
+  it('does not classify Luma events with undisclosed locations as online or in person', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    const event = {
+      id: 1,
+      eventTitle: 'Community meetup',
+      eventSource: 'LUMA',
+      event_date: dayjs('2026-12-01'),
+      event_location: 'See event page for location',
+    };
+    const component = fixture.componentInstance;
+    component.calendarOptions.datesSet = undefined;
+    fixture.detectChanges();
+    component.events = [event];
+    expect(component.eventFormatLabel(event)).toBe('See event page');
+    component.applyFilters();
+    expect(component.filteredEvents).toEqual([event]);
+    for (const format of ['online', 'inperson']) {
+      component.format = format;
+      component.applyFilters();
+      expect(component.filteredEvents).toEqual([]);
+    }
+  });
 });

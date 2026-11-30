@@ -131,6 +131,7 @@ public class MeetupPublicPageClient {
         // Preserve the existing domain-validator contract using public group metadata.
         ObjectNode metadata = mapper.createObjectNode();
         ObjectNode normalized = metadata.putObject("data").putObject("groupByUrlname");
+        normalized.put("id", group.path("id").asText());
         normalized.put("name", group.path("name").asText());
         normalized.put("city", group.path("city").asText());
         normalized.set("topicCategory", resolve(cache, group.path("topicCategory")));

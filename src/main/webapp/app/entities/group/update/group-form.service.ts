@@ -41,8 +41,8 @@ export class GroupFormService {
           validators: [Validators.required],
         },
       ),
-      name: new FormControl(groupRawValue.name),
-      organizerId: new FormControl(groupRawValue.organizerId),
+      name: new FormControl(groupRawValue.name, { validators: [Validators.required, Validators.maxLength(255)] }),
+      organizerId: new FormControl(groupRawValue.organizerId, { validators: [Validators.required] }),
       eventSource: new FormControl(groupRawValue.eventSource ?? 'MEET_UP', {
         nonNullable: true,
         validators: [Validators.required],

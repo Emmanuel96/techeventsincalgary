@@ -1,7 +1,7 @@
-import { Component, NgZone, OnInit, inject } from '@angular/core';
+import { Component, NgZone, OnInit, OnDestroy, inject } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Data, ParamMap, Router, RouterModule } from '@angular/router';
-import { Observable, Subscription, combineLatest, filter, forkJoin, map, tap } from 'rxjs';
+import { Observable, Subscription, combineLatest, filter, forkJoin, map, tap, finalize } from 'rxjs';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import SharedModule from 'app/shared/shared.module';
@@ -33,7 +33,10 @@ import { GroupDeleteDialogComponent } from '../delete/group-delete-dialog.compon
     ItemCountComponent,
   ],
 })
-export class GroupComponent implements OnInit {
+export class GroupComponent implements OnInit, OnDestroy {
+  search = '';
+  loadError = false;
+  private loadSubscription?: Subscription;
   subscription: Subscription | null = null;
   groups?: IGroup[];
   isLoading = false;
@@ -62,6 +65,15 @@ export class GroupComponent implements OnInit {
       .subscribe();
   }
 
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
+    this.loadSubscription?.unsubscribe();
+  }
+
+  searchCommunities(): void {
+    this.handleNavigation(1, this.sortState());
+  }
+
   delete(group: IGroup): void {
     const modalRef = this.modalService.open(GroupDeleteDialogComponent, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.group = group;
@@ -75,9 +87,14 @@ export class GroupComponent implements OnInit {
   }
 
   load(): void {
-    this.queryBackend().subscribe({
+    this.loadSubscription?.unsubscribe();
+    this.loadError = false;
+    this.loadSubscription = this.queryBackend().subscribe({
       next: (res: EntityArrayResponseType) => {
         this.onResponseSuccess(res);
+      },
+      error: () => {
+        this.loadError = true;
       },
     });
   }
@@ -91,6 +108,7 @@ export class GroupComponent implements OnInit {
   }
 
   protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
+    this.search = params.get('search') ?? '';
     const page = params.get(PAGE_HEADER);
     this.page = +(page ?? 1);
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
@@ -100,9 +118,6 @@ export class GroupComponent implements OnInit {
     this.fillComponentAttributesFromResponseHeader(response.headers);
     const dataFromBody = this.fillComponentAttributesFromResponseBody(response.body);
     this.groups = dataFromBody;
-
-    // eslint-disable-next-line no-console
-    console.info('Groups:', this.groups);
   }
 
   protected fillComponentAttributesFromResponseBody(data: IGroup[] | null): IGroup[] {
@@ -113,20 +128,6 @@ export class GroupComponent implements OnInit {
     this.totalItems = Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER));
   }
 
-  // protected queryBackend(): Observable<EntityArrayResponseType> {
-  //   const { page } = this;
-
-  //   this.isLoading = true;
-  //   const pageToLoad: number = page;
-  //   const queryObject: any = {
-  //     page: pageToLoad - 1,
-  //     size: this.itemsPerPage,
-  //     sort: this.sortService.buildSortParam(this.sortState()),
-  //   };
-  //   return this.groupService.query(queryObject).pipe(tap(() => (this.isLoading = false)));
-  // }
-
-  // Adjust the type according to your actual response type
   protected queryBackend(): Observable<EntityArrayResponseType> {
     const { page } = this;
     this.isLoading = true;
@@ -134,6 +135,7 @@ export class GroupComponent implements OnInit {
     const queryObject: any = {
       page: pageToLoad - 1,
       size: this.itemsPerPage,
+      search: this.search.trim() || undefined,
       sort: this.sortService.buildSortParam(this.sortState()),
     };
 
@@ -155,7 +157,7 @@ export class GroupComponent implements OnInit {
         });
         return groupsResponse;
       }),
-      tap(() => (this.isLoading = false)),
+      finalize(() => (this.isLoading = false)),
     );
   }
 
@@ -179,6 +181,7 @@ export class GroupComponent implements OnInit {
     const queryParamsObj = {
       page,
       size: this.itemsPerPage,
+      search: this.search.trim() || undefined,
       sort: this.sortService.buildSortParam(sortState),
     };
 

@@ -262,3 +262,57 @@ a:focus-visible {
     flex-wrap: wrap;
   }
 }
+
+.community-search {
+  margin: 0 0 24px;
+}
+.community-search label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.search-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.search-controls input {
+  flex: 1;
+  min-width: 180px;
+  padding: 13px 16px;
+  border: 1px solid #ccd8cf;
+  border-radius: 8px;
+  background: white;
+}
+.search-controls button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #2d6854;
+  color: white;
+}
+.search-controls .clear-search {
+  background: #e7ece3;
+  color: #263f35;
+}
+.how-to {
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #edf2e9;
+  border-radius: 12px;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.how-to summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.how-to ol {
+  margin: 16px 0 0;
+  padding-left: 24px;
+}
+.search-controls :focus-visible,
+.how-to summary:focus-visible {
+  outline: 2px solid #2d6854;
+  outline-offset: 3px;
+}

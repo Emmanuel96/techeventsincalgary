@@ -60,6 +60,28 @@ public class Event implements Serializable {
     @Column(name = "event_url")
     private String event_url;
 
+    @Column(name = "community_id")
+    private Long communityId;
+
+    @Column(name = "superseded")
+    private boolean superseded;
+
+    public Long getCommunityId() {
+        return communityId;
+    }
+
+    public void setCommunityId(Long id) {
+        communityId = id;
+    }
+
+    public boolean isSuperseded() {
+        return superseded;
+    }
+
+    public void setSuperseded(boolean value) {
+        superseded = value;
+    }
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public EventSource getEventSource() {

@@ -1,86 +1,124 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-group-heading" data-cy="GroupCreateUpdateHeading">Create or edit a Group</h2>
-
-      <div>
-        <jhi-alert-error></jhi-alert-error>
-
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
-          </div>
-        }
-
-        <div class="mb-3">
-          <label class="form-label" for="field_name">Name</label>
-          <input type="text" class="form-control" name="name" id="field_name" data-cy="name" formControlName="name" />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_eventSource">Event Source</label>
-          <select class="form-control" id="field_eventSource" name="eventSource" data-cy="eventSource" formControlName="eventSource">
-            <option value="MEET_UP">Meetup</option>
-            <option value="EVENTBRITE">Eventbrite</option>
-          </select>
-        </div>
-
-        <div class="mb-3" *ngIf="editForm.get('eventSource')?.value === 'MEET_UP'">
-          <label class="form-label" for="field_organizerId">Meetup Group Name</label>
-          <input
-            type="text"
-            class="form-control"
-            name="organizerId"
-            id="field_organizerId"
-            data-cy="organizerId"
-            formControlName="organizerId"
-          />
-        </div>
-
-        <div class="mb-3" *ngIf="editForm.get('eventSource')?.value === 'EVENTBRITE'">
-          <label class="form-label" for="field_eventbriteOrganizerId">Eventbrite Organizer ID</label>
-          <input
-            type="text"
-            class="form-control"
-            name="organizerId"
-            id="field_eventbriteOrganizerId"
-            data-cy="organizerId"
-            formControlName="organizerId"
-          />
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_eventSourceUrl">Event Source URL</label>
-          <div class="input-group">
-            <input
-              type="text"
-              class="form-control"
-              name="eventSourceUrl"
-              id="field_eventSourceUrl"
-              data-cy="eventSourceUrl"
-              formControlName="eventSourceUrl"
-            />
-            <button type="button" class="btn btn-outline-primary" (click)="checkEventSourceUrl()">Check URL</button>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
-          <fa-icon icon="ban"></fa-icon>&nbsp;<span>Cancel</span>
+<section class="community-editor">
+  <header>
+    <p class="eyebrow">GROW THE COMMUNITY</p>
+    <h1 id="jhi-group-heading" data-cy="GroupCreateUpdateHeading">{{ group ? 'Edit community' : 'Bring your community along.' }}</h1>
+    <p class="intro">One link. More ways for Calgary’s tech community to connect.</p>
+  </header>
+  <div class="editor-layout">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm" class="editor-card">
+      <jhi-alert-error></jhi-alert-error>
+      <h2>{{ group ? 'Community details' : 'Add a community' }}</h2>
+      <p>Connect a public Meetup group, Eventbrite organizer, or Luma calendar.</p>
+      <label for="field_eventSourceUrl">Community link</label>
+      <div class="url-controls">
+        <input
+          type="url"
+          id="field_eventSourceUrl"
+          name="eventSourceUrl"
+          data-cy="eventSourceUrl"
+          formControlName="eventSourceUrl"
+          placeholder="https://luma.com/your-community"
+          aria-describedby="url-help url-status"
+        />
+        <button type="button" class="check-button" [disabled]="checkingUrl || isSaving" (click)="checkEventSourceUrl()">
+          {{ checkingUrl ? 'Checking…' : 'Check link' }}
         </button>
-
+      </div>
+      <p class="field-help" id="url-help">
+        Use the community’s calendar or organizer page, rather than a single event link. Check the link again if you change it.
+      </p>
+      <p id="url-status" class="url-status" [class.verified]="isUrlValid" role="status">{{ urlMessage }}</p>
+      @if (duplicateGroup) {
+        <div class="migration-note" role="alert">
+          <strong>Already on the calendar</strong>
+          <p>This source is linked to community #{{ duplicateGroup.id }}, including its previous platforms.</p>
+          <a [routerLink]="['/group', duplicateGroup.id, 'view']">Open existing community</a>
+        </div>
+      }
+      @if (possibleMatches.length) {
+        <div class="migration-note">
+          <strong>Could this community already be here?</strong>
+          <p>These names match on another platform. Names are only a clue—we won’t merge them automatically.</p>
+          @for (match of possibleMatches; track match.id) {
+            <p>
+              <a [routerLink]="['/group', match.id, 'view']">{{ match.name }}</a>
+              <a *jhiHasAnyAuthority="'ROLE_ADMIN'" [routerLink]="['/group', match.id, 'edit']">Change its event source</a>
+            </p>
+          }
+          <p>If it’s the same community, ask an administrator to change its event source instead of adding it again.</p>
+        </div>
+      }
+      @if (sourceChanged && isUrlValid) {
+        <div class="migration-note">
+          <strong>Change this community’s event source?</strong>
+          <p>
+            The community and its followers stay the same. Past events are kept. Upcoming events from the previous source are archived after
+            the new calendar imports successfully.
+          </p>
+          <label class="migration-confirm"
+            ><input type="checkbox" [(ngModel)]="migrationConfirmed" [ngModelOptions]="{ standalone: true }" /> I confirm this is the same
+            community on its new platform.</label
+          >
+        </div>
+      }
+      @if (isUrlValid) {
+        <div class="source-preview">
+          <span class="source-badge">{{ sourceName }}</span
+          ><span>Public community verified</span>
+        </div>
+      }
+      <label for="field_name">Community name</label>
+      <input
+        type="text"
+        id="field_name"
+        name="name"
+        data-cy="name"
+        formControlName="name"
+        placeholder="Filled in when you check your link"
+        maxlength="255"
+      />
+      <p class="field-help">This is the name people will see on the calendar. You can adjust it before saving.</p>
+      @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
+        <p role="alert">Please enter a community name.</p>
+      }
+      <div class="form-actions">
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="cancel-button" (click)="previousState()">
+          Cancel
+        </button>
         <button
           type="submit"
           id="save-entity"
           data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving || !isUrlValid"
-          class="btn btn-primary"
+          [disabled]="editForm.invalid || isSaving || checkingUrl || !isUrlValid || (sourceChanged && !migrationConfirmed)"
         >
-          <fa-icon icon="save"></fa-icon>&nbsp;<span>Save</span>
+          {{ isSaving ? 'Saving…' : sourceChanged ? 'Confirm source change' : group ? 'Save changes' : 'Add community' }}
         </button>
       </div>
     </form>
+    <aside class="how-to" aria-labelledby="how-to-title">
+      <span class="guide-label">A QUICK GUIDE</span>
+      <h2 id="how-to-title">How to use</h2>
+      <ol>
+        <li>
+          <strong>Find your community’s link</strong>
+          <p>Copy its public Meetup group, Eventbrite organizer, or Luma calendar address.</p>
+        </li>
+        <li>
+          <strong>Check and review</strong>
+          <p>Paste the link and select “Check link”. We’ll find the source and community name for you.</p>
+        </li>
+        <li>
+          <strong>Save and explore</strong>
+          <p>Add the community to import its events. Future updates sync automatically. RSVP on the original event page.</p>
+        </li>
+      </ol>
+      <div class="guide-note">
+        <strong>Adding Luma?</strong>
+        <p>
+          Use a public calendar such as luma.com/calgarytechthursday. No API key is needed. Private calendars and individual event links
+          aren’t supported here.
+        </p>
+      </div>
+    </aside>
   </div>
-</div>
+</section>

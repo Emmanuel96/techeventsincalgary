@@ -2,6 +2,7 @@ import dayjs from 'dayjs/esm';
 
 export interface IEvent {
   id: number;
+  communityId?: number | null;
   event_date?: dayjs.Dayjs | null;
   event_location?: string | null;
   event_description?: string | null;

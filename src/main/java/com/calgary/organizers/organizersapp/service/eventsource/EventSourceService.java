@@ -7,6 +7,10 @@ import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface EventSourceService {
+    default String canonicalIdentity(String organizerId) {
+        return organizerId;
+    }
+
     List<Event> fetchEvents(String groupUrlName);
 
     @Transactional

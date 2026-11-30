@@ -13,6 +13,29 @@
   <jhi-alert-error></jhi-alert-error>
   <jhi-alert></jhi-alert>
 
+  <form class="community-search" (ngSubmit)="searchCommunities()" role="search">
+    <label for="community-search">Search communities</label>
+    <div class="search-controls">
+      <input id="community-search" name="search" type="search" [(ngModel)]="search" placeholder="Search by name or community handle" />
+      <button type="submit">Search</button>
+      @if (search) {
+        <button type="button" class="clear-search" (click)="search = ''; searchCommunities()">Clear</button>
+      }
+    </div>
+  </form>
+  <details class="how-to">
+    <summary>How to use communities</summary>
+    <ol>
+      <li>Search for a community by name, then follow it to include its events in your calendar.</li>
+      <li>Missing a community? Choose “Add a community” and paste its Meetup, Eventbrite organizer, or Luma calendar link.</li>
+      <li>
+        Check the link, review the community name, then save. Open an event and use “View event &amp; RSVP” to register with the host.
+      </li>
+    </ol>
+  </details>
+  @if (loadError) {
+    <p role="alert">We couldn’t load communities. Please try Refresh.</p>
+  }
   <div class="community-toolbar">
     <h2>
       Communities <span class="count">{{ totalItems }}</span>
@@ -34,8 +57,8 @@
 
   @if (groups?.length === 0 && !isLoading) {
     <div class="empty-state" id="no-result">
-      <h3>A little quiet here, for now.</h3>
-      <p>Add a community to start discovering its events.</p>
+      <h3>{{ search ? 'No matching communities.' : 'A little quiet here, for now.' }}</h3>
+      <p>{{ search ? 'Try another name or clear your search.' : 'Add a community to start discovering its events.' }}</p>
     </div>
   }
 
@@ -44,10 +67,12 @@
       <article class="community-card" data-cy="entityTable">
         <div class="card-top">
           <span class="community-avatar" aria-hidden="true">{{ (group.name || 'C').slice(0, 1) }}</span>
-          <span class="source-label">{{ group.eventSource === 'EVENTBRITE' ? 'Eventbrite' : 'Meetup' }}</span>
+          <span class="source-label">{{
+            group.eventSource === 'LUMA' ? 'Luma' : group.eventSource === 'EVENTBRITE' ? 'Eventbrite' : 'Meetup'
+          }}</span>
         </div>
         <h3>{{ group.name }}</h3>
-        <p class="community-handle">{{ group.organizerId }}</p>
+        <p class="community-handle">{{ group.organizerId?.replace('luma:', '') }}</p>
         <div class="card-bottom">
           <span class="follow-status">{{ group.excluded ? 'Discover something new' : 'In your calendar' }}</span>
           <button

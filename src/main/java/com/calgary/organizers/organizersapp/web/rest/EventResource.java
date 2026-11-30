@@ -188,7 +188,7 @@ public class EventResource {
 
         // If the user is not authenticated, just return all events
         if (authentication == null || !authentication.isAuthenticated() || authentication.getPrincipal().equals("anonymousUser")) {
-            return eventRepository.findAll();
+            return eventRepository.findAll().stream().filter(event -> !event.isSuperseded()).toList();
         }
 
         // Otherwise, apply filtering based on the logged-in user
@@ -197,9 +197,18 @@ public class EventResource {
 
         Set<String> excludedOrganizerIds = currentUser.getExcludedGroups().stream().map(Group::getOrganizerId).collect(Collectors.toSet());
 
+        Set<Long> excludedCommunityIds = currentUser.getExcludedGroups().stream().map(Group::getId).collect(Collectors.toSet());
         List<Event> events = eventRepository.findAll();
 
-        return events.stream().filter(event -> !excludedOrganizerIds.contains(event.getOrganizerId())).toList();
+        return events
+            .stream()
+            .filter(event -> !event.isSuperseded())
+            .filter(event ->
+                event.getCommunityId() != null
+                    ? !excludedCommunityIds.contains(event.getCommunityId())
+                    : !excludedOrganizerIds.contains(event.getOrganizerId())
+            )
+            .toList();
     }
 
     /**

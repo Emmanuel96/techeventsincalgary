@@ -11,7 +11,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,8 +18,6 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.collections4.Equator;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -166,22 +163,8 @@ public class EventbriteService implements EventSourceService {
             }
         }
         eventService.saveEvents(newEvents);
-        Collection<Event> eventsForRemove = CollectionUtils.removeAll(
-            oldEvents,
-            newEvents,
-            new Equator<>() {
-                @Override
-                public boolean equate(Event o1, Event o2) {
-                    return o1.getId().equals(o2.getId());
-                }
+        // This is a partial, future-only feed. Missing entries must not erase community history.
 
-                @Override
-                public int hash(Event o) {
-                    return o.hashCode();
-                }
-            }
-        );
-        eventService.deleteEvents(eventsForRemove);
     }
 
     @Override

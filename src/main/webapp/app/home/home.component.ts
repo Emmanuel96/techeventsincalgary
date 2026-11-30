@@ -80,9 +80,9 @@ export default class HomeComponent implements OnInit, OnDestroy {
               this.events
                 .filter(event => event.organizerId)
                 .map(event => [
-                  event.organizerId!,
+                  this.communityKey(event),
                   {
-                    id: event.organizerId!,
+                    id: this.communityKey(event),
                     name: this.groupName(event),
                   },
                 ]),
@@ -104,8 +104,8 @@ export default class HomeComponent implements OnInit, OnDestroy {
       .filter(
         event =>
           (!query || `${event.eventTitle} ${this.groupName(event)} ${event.event_description ?? ''}`.toLowerCase().includes(query)) &&
-          (!this.community || event.organizerId === this.community) &&
-          (this.format === 'all' || (this.format === 'online') === this.isOnline(event)),
+          (!this.community || this.communityKey(event) === this.community) &&
+          (this.format === 'all' || this.format === this.eventFormat(event)),
       )
       .sort((a, b) => a.event_date!.valueOf() - b.event_date!.valueOf());
     this.calendarOptions = {
@@ -115,7 +115,7 @@ export default class HomeComponent implements OnInit, OnDestroy {
         title: event.eventTitle ?? '',
         start: this.dateKey(event),
         allDay: true,
-        classNames: [this.isOnline(event) ? 'event-online' : 'event-inperson'],
+        classNames: [`event-${this.eventFormat(event)}`],
         extendedProps: { time: this.eventTime(event), group: this.groupName(event), sortTime: event.event_date!.valueOf() },
       })),
     };
@@ -146,11 +146,21 @@ export default class HomeComponent implements OnInit, OnDestroy {
     this.view = view;
     if (view === 'calendar') requestAnimationFrame(() => this.calendar?.getApi().updateSize());
   }
+  communityKey(event: IEvent): string {
+    return event.communityId != null ? `community:${event.communityId}` : (event.organizerId ?? '');
+  }
   groupName(event: IEvent): string {
     return event.eventGroupDisplayName ?? event.event_group_display_name ?? event.organizerId ?? 'Local community';
   }
   isOnline(event: IEvent): boolean {
     return !event.event_location?.trim() || /online|virtual|zoom/i.test(event.event_location);
+  }
+  eventFormat(event: IEvent): 'online' | 'inperson' | 'unknown' {
+    if (event.eventSource === 'LUMA' && event.event_location === 'See event page for location') return 'unknown';
+    return this.isOnline(event) ? 'online' : 'inperson';
+  }
+  eventFormatLabel(event: IEvent): string {
+    return { online: 'Online', inperson: 'In person', unknown: 'See event page' }[this.eventFormat(event)];
   }
   eventTime(event: IEvent): string {
     return event.event_date!.toDate().toLocaleTimeString('en-CA', { timeZone: 'America/Edmonton', hour: 'numeric', minute: '2-digit' });

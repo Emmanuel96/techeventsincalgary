@@ -12,14 +12,43 @@ public class EventSourceServiceFactory {
 
     private final Map<EventSource, EventSourceService> eventSourceServiceMap = new EnumMap<>(EventSource.class);
 
-    public EventSourceServiceFactory(List<EventSourceService> eventSourceServices) {
+    private final com.calgary.organizers.organizersapp.service.EventService events;
+
+    private final com.calgary.organizers.organizersapp.repository.GroupRepository groups;
+
+    public EventSourceServiceFactory(
+        List<EventSourceService> eventSourceServices,
+        com.calgary.organizers.organizersapp.service.EventService events,
+        com.calgary.organizers.organizersapp.repository.GroupRepository groups
+    ) {
+        this.groups = groups;
+        this.events = events;
         for (EventSourceService eventSourceService : eventSourceServices) {
             eventSourceServiceMap.put(eventSourceService.getEventSource(), eventSourceService);
         }
     }
 
-    public void syncEventsForGroup(Group meetupGroupName) {
-        eventSourceServiceMap.get(meetupGroupName.getEventSource()).syncEventsForGroup(meetupGroupName.getOrganizerId());
+    @org.springframework.transaction.annotation.Transactional
+    public void syncEventsForGroup(Group requested) {
+        Group group = groups.findLockedById(requested.getId()).orElseThrow();
+        // Resolve the current source under the same lock used by migrations, not a stale scheduled snapshot.
+        if (group.getSourceKeys().stream().noneMatch(key -> key.startsWith(group.getEventSource() + ":id:"))) {
+            var keys = identityKeys(group);
+            if (groups.findBySourceKeys(keys).stream().allMatch(match -> match.getId().equals(group.getId()))) {
+                group.getSourceKeys().addAll(keys);
+                groups.saveAndFlush(group);
+            }
+        }
+        eventSourceServiceMap.get(group.getEventSource()).syncEventsForGroup(group.getOrganizerId());
+        events.attachCommunity(group);
+    }
+
+    public java.util.Set<String> identityKeys(Group group) {
+        String canonical = eventSourceServiceMap.get(group.getEventSource()).canonicalIdentity(group.getOrganizerId());
+        return java.util.Set.of(
+            group.getEventSource() + ":id:" + canonical,
+            group.getEventSource() + ":url:" + group.getOrganizerId().toLowerCase(java.util.Locale.ROOT)
+        );
     }
 
     public void verifyOrganizerParameters(Group group) {

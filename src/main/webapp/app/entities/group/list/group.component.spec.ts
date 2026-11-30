@@ -52,6 +52,7 @@ describe('Group Management Component', () => {
     fixture = TestBed.createComponent(GroupComponent);
     comp = fixture.componentInstance;
     service = TestBed.inject(GroupService);
+    jest.spyOn(service, 'getExcludedGroups').mockReturnValue(of(new HttpResponse({ body: [] })));
     routerNavigateSpy = jest.spyOn(comp.router, 'navigate');
 
     jest
@@ -173,5 +174,16 @@ describe('Group Management Component', () => {
         expect(comp.load).not.toHaveBeenCalled();
       }),
     ));
+  });
+  it('sends the search to the server and resets pagination when searching', () => {
+    comp.search = '  Calgary  ';
+    comp.page = 3;
+    comp.load();
+    expect(service.query).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Calgary', page: 2 }));
+    comp.searchCommunities();
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      ['./'],
+      expect.objectContaining({ queryParams: expect.objectContaining({ search: 'Calgary', page: 1 }) }),
+    );
   });
 });

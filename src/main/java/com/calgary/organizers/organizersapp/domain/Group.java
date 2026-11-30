@@ -40,6 +40,39 @@ public class Group implements Serializable {
     @NotNull
     private EventSource eventSource;
 
+    @jakarta.persistence.ElementCollection(fetch = jakarta.persistence.FetchType.EAGER)
+    @jakarta.persistence.CollectionTable(name = "community_source_key", joinColumns = @jakarta.persistence.JoinColumn(name = "group_id"))
+    @Column(name = "source_key", unique = true, nullable = false, length = 512)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private java.util.Set<String> sourceKeys = new java.util.HashSet<>();
+
+    @Column(name = "event_source_url", length = 512)
+    private String eventSourceUrl;
+
+    @jakarta.persistence.Transient
+    private boolean migrationConfirmed;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public java.util.Set<String> getSourceKeys() {
+        return sourceKeys;
+    }
+
+    public String getEventSourceUrl() {
+        return eventSourceUrl;
+    }
+
+    public void setEventSourceUrl(String url) {
+        this.eventSourceUrl = url;
+    }
+
+    public boolean isMigrationConfirmed() {
+        return migrationConfirmed;
+    }
+
+    public void setMigrationConfirmed(boolean value) {
+        migrationConfirmed = value;
+    }
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
