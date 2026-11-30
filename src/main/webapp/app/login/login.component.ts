@@ -10,6 +10,7 @@ import { AccountService } from 'app/core/auth/account.service';
   standalone: true,
   selector: 'jhi-login',
   imports: [SharedModule, FormsModule, ReactiveFormsModule, RouterModule],
+  styleUrl: '../shared/auth-pages.scss',
   templateUrl: './login.component.html',
 })
 export default class LoginComponent implements OnInit, AfterViewInit {

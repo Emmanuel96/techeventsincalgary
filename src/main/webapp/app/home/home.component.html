@@ -1,85 +1,146 @@
-<div class="row">
-  <div class="col-md-12">
-    <!-- <h1 class="display-4 custom-heading">Calgary Tech Events Calendar</h1> -->
-
+<main class="events-page">
+  <section class="intro">
     <div>
-      <div class="desktop-only">
-        <full-calendar [options]="calendarOptions" #calendar></full-calendar>
+      <p class="eyebrow"><span class="live-dot"></span> CALGARY, ALBERTA · COMMUNITY CALENDAR</p>
+      <h1>Good people.<br />Great <span>ideas.</span> See you there.</h1>
+      <p class="intro-copy">
+        Find your next meetup, workshop, or conversation.<br class="desktop-break" />
+        Your city's tech community, all in one place.
+      </p>
+    </div>
+    <div class="community-note">
+      <span class="note-symbol" aria-hidden="true">↗</span>
+      <strong>Make room for<br />something new.</strong>
+      <span>{{ upcomingCount }} upcoming events<br />from {{ communities.length }} communities</span>
+    </div>
+  </section>
+
+  <section class="discovery" aria-label="Find events">
+    <div class="filter-bar">
+      <label class="search-field"
+        ><svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="m13 13 4 4" /></svg
+        ><input
+          type="search"
+          aria-label="Search events"
+          placeholder="Find your next thing…"
+          [(ngModel)]="query"
+          (ngModelChange)="applyFilters()"
+      /></label>
+      <div class="select-field">
+        <select aria-label="Filter by community" [(ngModel)]="community" (ngModelChange)="applyFilters()">
+          <option value="">All communities</option>
+          @for (group of communities; track group.id) {
+            <option [value]="group.id">{{ group.name }}</option>
+          }</select
+        ><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </div>
+      <div class="select-field">
+        <select aria-label="Filter by format" [(ngModel)]="format" (ngModelChange)="applyFilters()">
+          <option value="all">Any format</option>
+          <option value="inperson">In person</option>
+          <option value="online">Online</option></select
+        ><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </div>
+      <div class="view-switch" aria-label="Event view">
+        <button
+          type="button"
+          [class.selected]="view === 'calendar'"
+          [attr.aria-pressed]="view === 'calendar'"
+          (click)="setView('calendar')"
+        >
+          ▦ <span>Calendar</span></button
+        ><button type="button" [class.selected]="view === 'list'" [attr.aria-pressed]="view === 'list'" (click)="setView('list')">
+          ☰ <span>List</span>
+        </button>
       </div>
     </div>
-  </div>
-</div>
-
-<div class="container mt-3">
-  <div class="mobile-only">
-    <!-- <h5 class="text-black">All Events</h5> -->
-    <div *ngFor="let group of groupedEvents" style="margin-bottom: 50px">
-      <h3 class="text-black fw-bold">{{ group.month }}, 2025</h3>
-
-      <div *ngFor="let event of group.events; let i = index" (click)="handleMobileEvent(event)">
-        <ng-container *ngIf="i === 0 || !isSameDay(event.event_date, group.events[i - 1].event_date)">
-          <div class="d-flex align-items-center my-3" style="color: black">
-            <hr class="flex-grow-1 me-2" />
-            <div class="text-nowrap fw-bold small">{{ event.event_date | date: 'EEEE' }}</div>
-            <hr class="flex-grow-1 ms-2" />
+    <div class="calendar-panel">
+      <div class="month-toolbar">
+        <div class="month-heading">
+          <h2>{{ monthLabel }}</h2>
+          <div class="month-nav">
+            <button type="button" aria-label="Previous month" (click)="navigate('prev')">‹</button
+            ><button type="button" aria-label="Next month" (click)="navigate('next')">›</button>
           </div>
-        </ng-container>
-        <div class="d-flex align-items-center mb-3" (click)="handleMobileEvent(event)">
-          <div class="me-3">
-            <div
-              class="date-box text-center text-white rounded"
-              [ngStyle]="{
-                'background-color':
-                  event.eventSource === 'EVENTBRITE' ? '#051F7C' : event.eventSource === 'MEET_UP' ? '#396000' : '#F3C4B6',
-              }"
-            >
-              <div>{{ event.event_date | date: 'MMM' }}</div>
-              <div>{{ event.event_date | date: 'd' }}</div>
-            </div>
-          </div>
-          <div class="flex-grow-1">
-            <h6 class="mb-1 text-black">
-              {{ event.event_description.length > 30 ? (event.event_description | slice: 0 : 30) + '...' : event.event_description }}
-            </h6>
-            <p class="mb-0 text-muted small">
-              {{ event.event_date | date: 'shortTime' }} MST | Venue: {{ event.event_location || 'Online Event' }}
-            </p>
-          </div>
+          <button class="today-button" type="button" (click)="navigate('today')">Today</button>
         </div>
-        <!-- <div>
-            <button *ngIf="!event.added" class="btn btn-outline-secondary btn-sm">
-              <i class="fas fa-plus"></i>
+        <span class="result-count"
+          >{{ monthEvents.length }} {{ monthEvents.length === 1 ? 'event' : 'events' }} <span class="timezone">· Calgary time</span></span
+        >
+      </div>
+      @if (loading) {
+        <p class="status" role="status">Finding your next event…</p>
+      }
+      @if (loadError) {
+        <p class="status" role="alert">We couldn't load events. <button type="button" (click)="loadEvents()">Try again</button></p>
+      }
+      @if (hasFilters) {
+        <div class="filter-summary">Showing matching events <button type="button" (click)="clearFilters()">Clear filters ×</button></div>
+      }
+      <div [hidden]="view !== 'calendar'" class="calendar-scroll">
+        <full-calendar #calendar [options]="calendarOptions">
+          <ng-template #eventContent let-arg>
+            <div class="calendar-event">
+              <span class="event-time">{{ arg.event.extendedProps.time }}</span
+              ><strong>{{ arg.event.title }}</strong
+              ><span class="event-host">{{ arg.event.extendedProps.group }}</span>
+            </div>
+          </ng-template>
+        </full-calendar>
+      </div>
+      @if (view === 'list') {
+        <div class="event-list">
+          @for (event of monthEvents; track event.id) {
+            <button class="list-event" type="button" (click)="openEvent(event)">
+              <span class="date-tile"
+                ><span>{{ dateLabel(event, { month: 'short' }) }}</span
+                ><strong>{{ dateLabel(event, { day: 'numeric' }) }}</strong></span
+              >
+              <span class="list-event-content"
+                ><span class="list-meta"
+                  >{{ dateLabel(event, { weekday: 'long' }) }} · {{ eventTime(event) }}
+                  <span class="format-badge">{{ isOnline(event) ? 'Online' : 'In person' }}</span></span
+                ><strong>{{ event.eventTitle }}</strong
+                ><span class="list-host">{{ groupName(event) }}</span></span
+              ><span class="event-arrow" aria-hidden="true">↗</span>
             </button>
-            <button *ngIf="event.added" class="btn btn-success btn-sm">
-              <i class="fas fa-check"></i>
-            </button>
-          </div> -->
-
-        <div></div>
+          }
+        </div>
+      }
+      @if (!loading && !loadError && monthEvents.length === 0) {
+        <div class="empty-state">
+          <strong>A little room in the calendar.</strong>
+          <p>{{ hasFilters ? 'Try another search or clear your filters.' : 'No events this month yet. Take a look at next month.' }}</p>
+          <button type="button" (click)="hasFilters ? clearFilters() : navigate('next')">
+            {{ hasFilters ? 'Clear filters' : 'Explore next month →' }}
+          </button>
+        </div>
+      }
+      <div class="calendar-footer">
+        <span><i class="legend-dot"></i> In person <i class="legend-dot online"></i> Online</span
+        ><span>Find your people. Build something good.</span>
       </div>
     </div>
-  </div>
-</div>
-
-<div class="modal fade" id="groupNameModal" aria-labelledby="groupNameModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="groupNameModalLabel">{{ eventGroup }} Group</h5>
-        <button type="button" data-bs-dismiss="modal" (click)="close()" class="btn-close" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p class="fw-bold"><strong>Description Summary:</strong></p>
-        <p>{{ eventDescription }}</p>
-        <p class="fw-bold"><strong>Date:</strong></p>
-        <p>{{ eventDate }} MST</p>
-        <p class="fw-bold"><strong>Location:</strong></p>
-        <p>{{ eventLocation }}</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="close()">Close</button>
-        <a [href]="eventUrl" target="_blank" class="btn btn-primary">View Event</a>
-      </div>
+  </section>
+  <footer class="page-footer">
+    <span>Made for Calgary's curious minds.</span><a routerLink="/group">Explore the communities <span aria-hidden="true">↗</span></a>
+  </footer>
+</main>
+<dialog #eventDialog class="event-dialog" aria-labelledby="event-detail-title" (click)="$event.target === eventDialog && closeEvent()">
+  @if (selectedEvent; as event) {
+    <button type="button" class="dialog-close" aria-label="Close event details" (click)="closeEvent()">×</button>
+    <p class="eyebrow">{{ isOnline(event) ? 'ONLINE EVENT' : 'IN PERSON' }}</p>
+    <h2 id="event-detail-title">{{ event.eventTitle }}</h2>
+    <p class="dialog-host">Hosted by {{ groupName(event) }}</p>
+    <div class="detail-facts">
+      <p>{{ dateLabel(event, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) }} · {{ eventTime(event) }} (Calgary)</p>
+      <p>{{ event.event_location || 'Online event' }}</p>
     </div>
-  </div>
-</div>
+    <p class="detail-description">{{ event.event_description || 'Visit the event page for full details.' }}</p>
+    @if (safeEventUrl(event); as url) {
+      <a class="event-link" [href]="url" target="_blank" rel="noopener noreferrer">View event & RSVP <span aria-hidden="true">↗</span></a>
+    }
+  }
+</dialog>

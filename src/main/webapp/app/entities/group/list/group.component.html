@@ -1,120 +1,79 @@
-<div>
-  <h2 id="page-heading" data-cy="GroupHeading">
-    <span>Groups</span>
-
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
-        <fa-icon icon="sync" [animation]="isLoading ? 'spin' : undefined"></fa-icon>
-        <span>Refresh list</span>
-      </button>
-
-      <button
-        id="jh-create-entity"
-        data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-group"
-        [routerLink]="['/group/new']"
-      >
-        <fa-icon icon="plus"></fa-icon>
-        <span>Add a new Group</span>
-      </button>
+<section class="communities-page">
+  <header class="communities-header">
+    <div>
+      <p class="eyebrow">FIND YOUR PEOPLE</p>
+      <h1 id="page-heading" data-cy="GroupHeading">Good things happen <br />in good company.</h1>
+      <p class="intro">Explore Calgary’s tech communities. Follow your favourites to shape your event calendar.</p>
     </div>
-  </h2>
+    <a id="jh-create-entity" data-cy="entityCreateButton" class="add-community" [routerLink]="['/group/new']">
+      <fa-icon icon="plus"></fa-icon> Add a community
+    </a>
+  </header>
 
   <jhi-alert-error></jhi-alert-error>
-
   <jhi-alert></jhi-alert>
 
-  @if (groups?.length === 0) {
-    <div class="alert alert-warning" id="no-result">
-      <span>No Groups found</span>
+  <div class="community-toolbar">
+    <h2>
+      Communities <span class="count">{{ totalItems }}</span>
+    </h2>
+    <div class="toolbar-actions">
+      <button
+        class="sort-button"
+        (click)="navigateToWithComponentValues({ predicate: 'name', order: sortState().order === 'asc' ? 'desc' : 'asc' })"
+        aria-label="Change community name sort order"
+      >
+        {{ sortState().predicate === 'name' ? (sortState().order === 'asc' ? 'Name A–Z' : 'Name Z–A') : 'Sort by name' }}
+      </button>
+      <button class="refresh-button" (click)="load()" [disabled]="isLoading">
+        <fa-icon icon="sync" [animation]="isLoading ? 'spin' : undefined"></fa-icon>
+        {{ isLoading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  @if (groups?.length === 0 && !isLoading) {
+    <div class="empty-state" id="no-result">
+      <h3>A little quiet here, for now.</h3>
+      <p>Add a community to start discovering its events.</p>
     </div>
   }
 
+  <div class="community-grid" id="entities" [attr.aria-busy]="isLoading">
+    @for (group of groups; track trackId(group)) {
+      <article class="community-card" data-cy="entityTable">
+        <div class="card-top">
+          <span class="community-avatar" aria-hidden="true">{{ (group.name || 'C').slice(0, 1) }}</span>
+          <span class="source-label">{{ group.eventSource === 'EVENTBRITE' ? 'Eventbrite' : 'Meetup' }}</span>
+        </div>
+        <h3>{{ group.name }}</h3>
+        <p class="community-handle">{{ group.organizerId }}</p>
+        <div class="card-bottom">
+          <span class="follow-status">{{ group.excluded ? 'Discover something new' : 'In your calendar' }}</span>
+          <button
+            class="follow-button"
+            [class.is-following]="!group.excluded"
+            [attr.aria-label]="(group.excluded ? 'Follow ' : 'Unfollow ') + group.name"
+            [attr.aria-pressed]="!group.excluded"
+            (click)="toggleFollow(group)"
+          >
+            <span aria-hidden="true">{{ group.excluded ? '+' : '✓' }}</span>
+            {{ group.excluded ? 'Follow' : 'Following' }}
+          </button>
+        </div>
+        <div class="admin-actions" *jhiHasAnyAuthority="'ROLE_ADMIN'">
+          <a [routerLink]="['/group', group.id, 'view']" data-cy="entityDetailsButton">View details</a>
+          <a [routerLink]="['/group', group.id, 'edit']" data-cy="entityEditButton">Edit</a>
+          <button (click)="delete(group)" data-cy="entityDeleteButton">Delete</button>
+        </div>
+      </article>
+    }
+  </div>
+
   @if (groups && groups.length > 0) {
-    <div class="table-responsive table-entities" id="entities">
-      <table class="table table-striped" aria-describedby="page-heading">
-        <thead>
-          <tr jhiSort [sortState]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <!-- <th scope="col" jhiSortBy="id"> -->
-            <!-- <div class="d-flex">
-                <span>ID</span>
-
-                <fa-icon class="p-1" icon="sort"></fa-icon>
-              </div> -->
-            <!-- </th> -->
-            <th scope="col" jhiSortBy="name">
-              <div class="d-flex">
-                <span>Name</span>
-
-                <fa-icon class="p-1" icon="sort"></fa-icon>
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="organizerId">
-              <div class="d-flex">
-                <span>Organizer id</span>
-
-                <fa-icon class="p-1" icon="sort"></fa-icon>
-              </div>
-            </th>
-            <th scope="col">
-              <div class="d-flex">
-                <span></span>
-
-                <fa-icon class="p-1"></fa-icon>
-              </div>
-            </th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (group of groups; track trackId(group)) {
-            <tr data-cy="entityTable">
-              <!-- <td> -->
-              <!-- <a [routerLink]="['/group', group.id, 'view']">{{ group.id }}</a> -->
-              <!-- </td> -->
-              <td>{{ group.name }}</td>
-              <td>{{ group.organizerId }}</td>
-              <td>
-                <button
-                  class="btn"
-                  [style.color]="'white'"
-                  [style.backgroundColor]="group.excluded ? 'green' : 'red'"
-                  (click)="toggleFollow(group)"
-                >
-                  {{ group.excluded ? 'Follow' : 'Unfollow' }}
-                </button>
-              </td>
-              <td class="text-end">
-                <div class="btn-group" *jhiHasAnyAuthority="'ROLE_ADMIN'">
-                  <a [routerLink]="['/group', group.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye"></fa-icon>
-                    <span class="d-none d-md-inline">View</span>
-                  </a>
-
-                  <a [routerLink]="['/group', group.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt"></fa-icon>
-                    <span class="d-none d-md-inline">Edit</span>
-                  </a>
-
-                  <button type="submit" (click)="delete(group)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times"></fa-icon>
-                    <span class="d-none d-md-inline">Delete</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
-  @if (groups && groups.length > 0) {
-    <div>
-      <div class="d-flex justify-content-center">
-        <jhi-item-count [params]="{ page: page, totalItems: totalItems, itemsPerPage: itemsPerPage }"></jhi-item-count>
-      </div>
-
-      <div class="d-flex justify-content-center">
+    <footer class="community-footer">
+      <jhi-item-count [params]="{ page: page, totalItems: totalItems, itemsPerPage: itemsPerPage }"></jhi-item-count>
+      @if (totalItems > itemsPerPage) {
         <ngb-pagination
           [collectionSize]="totalItems"
           [page]="page"
@@ -124,7 +83,8 @@
           [boundaryLinks]="true"
           (pageChange)="navigateToPage($event)"
         ></ngb-pagination>
-      </div>
-    </div>
+      }
+      <a routerLink="/">Explore events <span aria-hidden="true">↗</span></a>
+    </footer>
   }
-</div>
+</section>

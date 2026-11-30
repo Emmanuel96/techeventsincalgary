@@ -1,32 +1,41 @@
-<div>
-  <div class="d-flex justify-content-center">
-    <div class="col-md-8">
-      <h1 data-cy="registerTitle">Registration</h1>
-
+<main class="auth-page">
+  <a class="back-link" routerLink="/">← Back to events</a>
+  <div class="auth-layout registration-layout">
+    <aside class="auth-story">
+      <p class="eyebrow">THERE'S A PLACE FOR YOU HERE.</p>
+      <h1>Meet your <br />next <em>community.</em></h1>
+      <p>New to Calgary, new to tech, or just curious?<br />You're in good company.</p>
+      <div class="community-art" aria-hidden="true">
+        <span class="art-circle">let's<br />connect.</span><span class="art-arrow">↗</span
+        ><span class="art-caption">Big ideas begin with a hello.</span>
+      </div>
+      <a routerLink="/">No account needed to explore events ↗</a>
+    </aside>
+    <section class="auth-card" aria-labelledby="register-title">
+      <span class="card-kicker">MAKE YOURSELF AT HOME</span>
+      <h2 id="register-title" data-cy="registerTitle">Create an account</h2>
+      <p class="card-intro">A few details, and you're on your way.</p>
       @if (success()) {
-        <div class="alert alert-success"><strong>Registration saved!</strong> Please check your email for confirmation.</div>
+        <div class="alert alert-success" role="status">
+          <strong>Check your inbox.</strong> Open the confirmation email to activate your account.
+        </div>
       }
 
       @if (error()) {
-        <div class="alert alert-danger"><strong>Registration failed!</strong> Please try again later.</div>
+        <div class="alert alert-danger" role="alert"><strong>Registration failed!</strong> Please try again later.</div>
       }
 
       @if (errorUserExists()) {
-        <div class="alert alert-danger"><strong>Login name already registered!</strong> Please choose another one.</div>
+        <div class="alert alert-danger" role="alert"><strong>That username is taken.</strong> Please choose another one.</div>
       }
 
       @if (errorEmailExists()) {
-        <div class="alert alert-danger"><strong>Email is already in use!</strong> Please choose another one.</div>
+        <div class="alert alert-danger" role="alert"><strong>That email already has an account.</strong> Please choose another one.</div>
       }
 
       @if (doNotMatch()) {
-        <div class="alert alert-danger">The password and its confirmation do not match!</div>
+        <div class="alert alert-danger" role="alert">The password and its confirmation do not match!</div>
       }
-    </div>
-  </div>
-
-  <div class="d-flex justify-content-center">
-    <div class="col-md-8">
       @if (!success()) {
         <form name="form" (ngSubmit)="register()" [formGroup]="registerForm">
           <div class="mb-3">
@@ -36,6 +45,7 @@
               class="form-control"
               id="login"
               name="login"
+              autocomplete="username"
               placeholder="Your username"
               formControlName="login"
               data-cy="username"
@@ -71,6 +81,7 @@
               class="form-control"
               id="email"
               name="email"
+              autocomplete="email"
               placeholder="Your email"
               formControlName="email"
               data-cy="email"
@@ -83,7 +94,7 @@
                   <small class="form-text text-danger">Your email is required.</small>
                 }
 
-                @if (emailRef?.errors?.invalid) {
+                @if (emailRef?.errors?.email) {
                   <small class="form-text text-danger">Your email is invalid.</small>
                 }
 
@@ -92,20 +103,21 @@
                 }
 
                 @if (emailRef?.errors?.maxlength) {
-                  <small class="form-text text-danger">Your email cannot be longer than 50 characters.</small>
+                  <small class="form-text text-danger">Your email cannot be longer than 254 characters.</small>
                 }
               </div>
             }
           </div>
 
           <div class="mb-3">
-            <label class="form-label" for="password">New password</label>
+            <label class="form-label" for="password">Password</label>
             <input
               type="password"
               class="form-control"
               id="password"
               name="password"
-              placeholder="New password"
+              autocomplete="new-password"
+              placeholder="Choose a password"
               formControlName="password"
               data-cy="firstPassword"
             />
@@ -131,13 +143,14 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label" for="confirmPassword">New password confirmation</label>
+            <label class="form-label" for="confirmPassword">Confirm password</label>
             <input
               type="password"
               class="form-control"
               id="confirmPassword"
               name="confirmPassword"
-              placeholder="Confirm the new password"
+              autocomplete="new-password"
+              placeholder="Enter your password again"
               formControlName="confirmPassword"
               data-cy="secondPassword"
             />
@@ -160,18 +173,14 @@
             }
           </div>
 
-          <button type="submit" [disabled]="registerForm.invalid" class="btn btn-primary" data-cy="submit">Register</button>
+          <button type="submit" [disabled]="registerForm.invalid" class="auth-submit" data-cy="submit">
+            Create account <span aria-hidden="true">↗</span>
+          </button>
         </form>
       }
 
-      <div class="mt-3 alert alert-warning">
-        <!-- <span>If you want to </span> -->
-        <a class="alert-link" routerLink="/login">Sign in</a>
-        <!-- <span
-          >, you can try the default accounts:<br />- Administrator (login=&quot;admin&quot; and password=&quot;admin&quot;) <br />- User
-          (login=&quot;user&quot; and password=&quot;user&quot;).</span
-        > -->
-      </div>
-    </div>
+      <p class="account-switch">Already part of the community? <a routerLink="/login">Sign in</a></p>
+      <div class="card-footnote">We'll email you a link to activate your account.</div>
+    </section>
   </div>
-</div>
+</main>

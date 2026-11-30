@@ -1,36 +1,88 @@
-@import 'bootstrap/scss/functions';
-@import 'bootstrap/scss/variables';
-
-/* ==========================================================================
-Navbar
-========================================================================== */
-
-.navbar-version {
-  font-size: 0.65em;
-  color: $navbar-dark-color;
+.community-nav {
+  background: #fcfcf8;
+  border-bottom: 1px solid #e0e5da;
+  padding: 14px 38px;
 }
-
+.container-fluid {
+  max-width: 1244px;
+  padding: 0;
+}
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #253e32;
+}
+.navbar-title {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+.brand-mark {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #2d6854;
+  color: #fff;
+  font-size: 27px;
+  line-height: 29px;
+  padding-left: 7px;
+  font-weight: 500;
+  position: relative;
+}
+.brand-mark span {
+  position: absolute;
+  font-size: 17px;
+  right: 1px;
+  top: -2px;
+}
+.navbar .nav-link {
+  color: #738171;
+  font-size: 12px;
+  padding: 10px 14px;
+}
+.navbar .active .nav-link {
+  color: #245c46;
+  background: #edf2e6;
+  border-radius: 6px;
+}
+.navbar-nav {
+  align-items: center;
+  gap: 15px;
+}
+#account-menu {
+  border-left: 1px solid #dce3d5;
+  padding-left: 23px;
+}
 .profile-image {
-  height: 1.75em;
-  width: 1.75em;
+  width: 25px;
+  height: 25px;
 }
-
-.navbar {
-  padding: 0.2rem 1rem;
-
-  a.nav-link {
-    font-weight: 400;
+.dropdown-menu {
+  font-size: 13px;
+  border: 1px solid #e0e6db;
+  border-radius: 9px;
+  box-shadow: 0 10px 30px #23462d15;
+}
+.dropdown-item {
+  padding: 9px 18px;
+}
+.navbar-toggler {
+  border: 0;
+  color: #355741;
+}
+@media (max-width: 767px) {
+  .community-nav {
+    padding: 12px 20px;
   }
-}
-
-/* ==========================================================================
-Logo styles
-========================================================================== */
-.logo-img {
-  height: 45px;
-  width: 45px;
-  display: inline-block;
-  vertical-align: middle;
-  background: url('/content/images/logo-jhipster.png') no-repeat center center;
-  background-size: contain;
+  .navbar-nav {
+    align-items: stretch;
+    padding-top: 16px;
+    gap: 5px;
+  }
+  #account-menu {
+    border: 0;
+    padding-left: 14px;
+  }
 }

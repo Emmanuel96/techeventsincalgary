@@ -234,3 +234,23 @@ angular-cli removes postcss-rtl processed inline css, processed rules must be ad
   }
 }
 /* jhipster-needle-scss-add-main JHipster will add new css style */
+
+/* Community calendar shell */
+body {
+  background: #f7f8f2;
+  color: #263c32;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+body > jhi-main > .container-fluid {
+  padding: 0;
+}
+.jh-card {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+jhi-footer {
+  display: none;
+}

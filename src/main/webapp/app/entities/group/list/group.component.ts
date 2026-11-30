@@ -20,6 +20,7 @@ import { GroupDeleteDialogComponent } from '../delete/group-delete-dialog.compon
   standalone: true,
   selector: 'jhi-group',
   templateUrl: './group.component.html',
+  styleUrl: './group.component.scss',
   imports: [
     RouterModule,
     FormsModule,
