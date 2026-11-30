@@ -7,6 +7,7 @@ import GroupResolve from './route/group-routing-resolve.service';
 const groupRoute: Routes = [
   {
     path: '',
+    title: 'Communities',
     loadComponent: () => import('./list/group.component').then(m => m.GroupComponent),
     data: {
       defaultSort: `id,${ASC}`,
@@ -15,6 +16,7 @@ const groupRoute: Routes = [
   },
   {
     path: ':id/view',
+    title: 'Community Details',
     loadComponent: () => import('./detail/group-detail.component').then(m => m.GroupDetailComponent),
     resolve: {
       group: GroupResolve,
@@ -23,6 +25,7 @@ const groupRoute: Routes = [
   },
   {
     path: 'new',
+    title: 'Add Community',
     loadComponent: () => import('./update/group-update.component').then(m => m.GroupUpdateComponent),
     resolve: {
       group: GroupResolve,
@@ -31,6 +34,7 @@ const groupRoute: Routes = [
   },
   {
     path: ':id/edit',
+    title: 'Edit Community',
     loadComponent: () => import('./update/group-update.component').then(m => m.GroupUpdateComponent),
     resolve: {
       group: GroupResolve,

@@ -16,6 +16,7 @@ export const userManagementResolve: ResolveFn<IUser | null> = (route: ActivatedR
 const userManagementRoute: Routes = [
   {
     path: '',
+    title: 'User Management',
     loadComponent: () => import('./list/user-management.component'),
     data: {
       defaultSort: 'id,asc',
@@ -23,6 +24,7 @@ const userManagementRoute: Routes = [
   },
   {
     path: ':login/view',
+    title: 'User Details',
     loadComponent: () => import('./detail/user-management-detail.component'),
     resolve: {
       user: userManagementResolve,
@@ -30,6 +32,7 @@ const userManagementRoute: Routes = [
   },
   {
     path: 'new',
+    title: 'Create User',
     loadComponent: () => import('./update/user-management-update.component'),
     resolve: {
       user: userManagementResolve,
@@ -37,6 +40,7 @@ const userManagementRoute: Routes = [
   },
   {
     path: ':login/edit',
+    title: 'Edit User',
     loadComponent: () => import('./update/user-management-update.component'),
     resolve: {
       user: userManagementResolve,

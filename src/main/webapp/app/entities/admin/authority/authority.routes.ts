@@ -6,6 +6,7 @@ import AuthorityResolve from './route/authority-routing-resolve.service';
 const authorityRoute: Routes = [
   {
     path: '',
+    title: 'Access Roles',
     loadComponent: () => import('./list/authority.component').then(m => m.AuthorityComponent),
     data: {
       authorities: ['ROLE_ADMIN'],
@@ -14,6 +15,7 @@ const authorityRoute: Routes = [
   },
   {
     path: ':name/view',
+    title: 'Access Role Details',
     loadComponent: () => import('./detail/authority-detail.component').then(m => m.AuthorityDetailComponent),
     resolve: {
       authority: AuthorityResolve,
@@ -25,6 +27,7 @@ const authorityRoute: Routes = [
   },
   {
     path: 'new',
+    title: 'Add Access Role',
     loadComponent: () => import('./update/authority-update.component').then(m => m.AuthorityUpdateComponent),
     resolve: {
       authority: AuthorityResolve,

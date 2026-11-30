@@ -324,6 +324,76 @@ h2 {
   background: #9faed0;
   margin-left: 16px;
 }
+.contributors {
+  margin-top: 38px;
+  padding: 36px 24px;
+  border: 1px solid #e9ede6;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+.contributors h2 {
+  font-size: clamp(22px, 2.5vw, 30px);
+  line-height: 1.3;
+}
+.contributors > p {
+  margin: 16px 0 30px;
+  color: #53756c;
+  font-size: 1rem;
+}
+.contributor-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 20px;
+  padding: 0;
+  margin: 0 0 24px;
+  list-style: none;
+}
+.contributor {
+  border-radius: 10px;
+  background: #f7f9f7;
+  min-width: 0;
+}
+.contributor a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 24px 12px;
+  border-radius: inherit;
+  color: #223b37;
+  text-decoration: none;
+}
+.contributor a:hover {
+  background: #eaf2e9;
+}
+.contributor img {
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+.contributor strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.contributor-handle {
+  font-size: 0.875rem;
+  color: #53756c;
+  overflow-wrap: anywhere;
+}
+.contributor-role {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #e0ede3;
+  font-size: 0.875rem;
+  color: #2d6854;
+  font-weight: 600;
+}
+.contribute-link {
+  color: #2d6854;
+  font-size: 0.875rem;
+}
 .page-footer {
   display: flex;
   justify-content: space-between;

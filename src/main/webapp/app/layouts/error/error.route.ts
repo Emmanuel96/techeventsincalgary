@@ -4,7 +4,7 @@ export const errorRoute: Routes = [
   {
     path: 'error',
     loadComponent: () => import('./error.component'),
-    title: 'Error page!',
+    title: 'Something Went Wrong',
   },
   {
     path: 'accessdenied',
@@ -12,7 +12,7 @@ export const errorRoute: Routes = [
     data: {
       errorMessage: 'You are not authorized to access this page.',
     },
-    title: 'Error page!',
+    title: 'Access Denied',
   },
   {
     path: '404',
@@ -20,7 +20,7 @@ export const errorRoute: Routes = [
     data: {
       errorMessage: 'The page does not exist.',
     },
-    title: 'Error page!',
+    title: 'Page Not Found',
   },
   {
     path: '**',

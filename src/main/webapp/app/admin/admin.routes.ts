@@ -5,32 +5,32 @@ const routes: Routes = [
   {
     path: 'user-management',
     loadChildren: () => import('./user-management/user-management.route'),
-    title: 'userManagement.home.title',
+    title: 'User Management',
   },
   {
     path: 'docs',
     loadComponent: () => import('./docs/docs.component'),
-    title: 'global.menu.admin.apidocs',
+    title: 'API Documentation',
   },
   {
     path: 'configuration',
     loadComponent: () => import('./configuration/configuration.component'),
-    title: 'configuration.title',
+    title: 'Application Configuration',
   },
   {
     path: 'health',
     loadComponent: () => import('./health/health.component'),
-    title: 'health.title',
+    title: 'System Health',
   },
   {
     path: 'logs',
     loadComponent: () => import('./logs/logs.component'),
-    title: 'logs.title',
+    title: 'Application Logs',
   },
   {
     path: 'metrics',
     loadComponent: () => import('./metrics/metrics.component'),
-    title: 'metrics.title',
+    title: 'System Metrics',
   },
   /* jhipster-needle-add-admin-route - JHipster will add admin routes here */
 ];

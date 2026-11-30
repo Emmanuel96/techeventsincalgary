@@ -3,17 +3,17 @@ import { Routes } from '@angular/router';
 const routes: Routes = [
   {
     path: 'authority',
-    data: { pageTitle: 'Authorities' },
+    title: 'Access Roles',
     loadChildren: () => import('./admin/authority/authority.routes'),
   },
   {
     path: 'event',
-    data: { pageTitle: 'Events' },
+    title: 'Events',
     loadChildren: () => import('./event/event.routes'),
   },
   {
     path: 'group',
-    data: { pageTitle: 'Groups' },
+    title: 'Communities',
     loadChildren: () => import('./group/group.routes'),
   },
   /* jhipster-needle-add-entity-route - JHipster will add entity modules routes here */
