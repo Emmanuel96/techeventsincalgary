@@ -168,6 +168,9 @@ export default class HomeComponent implements OnInit, OnDestroy {
   closeEvent(): void {
     this.eventDialog?.nativeElement.close();
   }
+  onDialogClick(event: MouseEvent): void {
+    if (event.target === this.eventDialog?.nativeElement) this.closeEvent();
+  }
   safeEventUrl(event: IEvent): string | null {
     try {
       const url = new URL(event.event_url ?? '');

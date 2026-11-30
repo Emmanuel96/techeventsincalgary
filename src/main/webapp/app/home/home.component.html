@@ -168,7 +168,7 @@
     <span>Made for Calgary's curious minds.</span><a routerLink="/group">Explore the communities <span aria-hidden="true">↗</span></a>
   </footer>
 </main>
-<dialog #eventDialog class="event-dialog" aria-labelledby="event-detail-title" (click)="$event.target === eventDialog && closeEvent()">
+<dialog #eventDialog class="event-dialog" aria-labelledby="event-detail-title" (click)="onDialogClick($event)">
   @if (selectedEvent; as event) {
     <button type="button" class="dialog-close" aria-label="Close event details" (click)="closeEvent()">×</button>
     <p class="eyebrow">{{ isOnline(event) ? 'ONLINE EVENT' : 'IN PERSON' }}</p>
